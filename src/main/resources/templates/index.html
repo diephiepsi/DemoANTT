@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyber Security Toolkit - PTIT</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0B1120;
+            --panel: #1E293B;
+            --text: #F8FAFC;
+            --primary: #3B82F6;
+            --danger: #EF4444;
+            --success: #10B981;
+            --warning: #F59E0B;
+        }
+
+        body { font-family: 'Poppins', sans-serif; background-color: var(--bg); color: var(--text); margin: 0; padding: 40px 20px; background-image: radial-gradient(circle at 50% 0%, #1E1B4B, #0B1120); min-height: 100vh; }
+        h1 { text-align: center; color: #38BDF8; font-weight: 600; margin-bottom: 40px; letter-spacing: 2px; }
+        
+        .container { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 25px; max-width: 1200px; margin: 0 auto; }
+        .tool-card { background: var(--panel); padding: 25px; border-radius: 15px; border: 1px solid #334155; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+        .tool-card h3 { margin-top: 0; color: #E2E8F0; font-family: 'Fira Code', monospace; font-size: 1.1rem; border-bottom: 1px solid #334155; padding-bottom: 10px; }
+        
+        input { width: 100%; padding: 12px; margin-bottom: 15px; background: #0F172A; border: 1px solid #475569; color: #34D399; border-radius: 8px; font-family: 'Fira Code', monospace; box-sizing: border-box; }
+        input:focus { outline: none; border-color: var(--primary); }
+        button { width: 100%; padding: 10px; background: var(--primary); color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; margin-bottom: 15px; transition: 0.2s;}
+        button:hover { background: #2563EB; }
+
+        .result-box { background: #0F172A; padding: 15px; border-radius: 8px; font-family: 'Fira Code', monospace; font-size: 0.9rem; min-height: 60px; word-break: break-all; border-left: 4px solid #475569; }
+        .badge { padding: 5px 10px; border-radius: 5px; font-weight: 600; font-size: 0.8rem; display: inline-block; margin-top: 10px;}
+        .bg-danger { background: rgba(239, 68, 68, 0.2); color: var(--danger); border: 1px solid var(--danger); }
+        .bg-warning { background: rgba(245, 158, 11, 0.2); color: var(--warning); border: 1px solid var(--warning); }
+        .bg-success { background: rgba(16, 185, 129, 0.2); color: var(--success); border: 1px solid var(--success); }
+    </style>
+</head>
+<body>
+
+    <h1>🛡️ CYBER SECURITY DASHBOARD (JAVA BACKEND)</h1>
+
+    <div class="container">
+        <div class="tool-card">
+            <h3>[1] Brute Force Analyzer</h3>
+            <form action="/bruteforce" method="post">
+                <input type="text" name="pwdInput" placeholder="Nhập mật khẩu kiểm tra..." th:value="${pwdInput}" required>
+                <button type="submit">Kiểm tra Thời gian</button>
+            </form>
+            <div class="result-box">
+                <div th:if="${activeTool == 'tool1'}">
+                    Tổ hợp khả thi: ~<span th:text="${combinations}"></span><br>
+                    <div th:class="'badge ' + ${badgeClass}">
+                        Thời gian bẻ khóa: <span th:text="${timeStr}"></span>
+                    </div>
+                </div>
+                <span th:unless="${activeTool == 'tool1'}" style="color: #94A3B8;">Chưa có dữ liệu...</span>
+            </div>
+        </div>
+
+        <div class="tool-card">
+            <h3>[2] MD5 Hash Generator</h3>
+            <form action="/hash" method="post">
+                <input type="text" name="hashText" placeholder="Văn bản gốc (VD: admin)" th:value="${hashText}" required>
+                <input type="text" name="saltText" placeholder="Thêm Salt (Tùy chọn)" th:value="${saltText}">
+                <button type="submit">Băm dữ liệu (Hash)</button>
+            </form>
+            <div class="result-box">
+                <div th:if="${activeTool == 'tool2'}">
+                    <span style="color: #94A3B8;">Mã MD5 sinh ra từ Server Java:</span><br>
+                    <strong style="color: #38BDF8;" th:text="${md5Output}"></strong>
+                </div>
+                <span th:unless="${activeTool == 'tool2'}" style="color: #94A3B8;">Chưa có dữ liệu...</span>
+            </div>
+        </div>
+
+        <div class="tool-card">
+            <h3>[3] Rainbow Table Cracker</h3>
+            <form action="/crack" method="post">
+                <input type="text" name="crackInput" placeholder="Dán mã MD5 vào đây..." th:value="${crackInput}" required>
+                <button type="submit">Tra cứu Bảng Cầu Vồng</button>
+            </form>
+            <div class="result-box" th:style="${activeTool == 'tool3' ? (crackSuccess ? 'border-left-color: var(--success);' : 'border-left-color: var(--danger);') : ''}">
+                <div th:if="${activeTool == 'tool3'}">
+                    <div th:if="${crackSuccess}">
+                        <span style="color: var(--success); font-weight: bold;">[!] BINGO! CRACK THÀNH CÔNG:</span><br>
+                        <span style="font-size: 1.2rem; color: white;">Mật khẩu gốc là: <b th:text="${crackedPassword}"></b></span>
+                    </div>
+                    <div th:unless="${crackSuccess}">
+                        <span style="color: var(--danger); font-weight: bold;">[X] THẤT BẠI:</span><br>
+                        Mã Hash không tồn tại trong Database Server.
+                    </div>
+                </div>
+                <span th:unless="${activeTool == 'tool3'}" style="color: #94A3B8;">Hệ thống đang rà quét...</span>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
